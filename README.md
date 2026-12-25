@@ -1,65 +1,60 @@
 # UAI — Universal Artificial Intelligence
 
-UAI is an independent AI platform project. Its goal is to implement its own core technologies instead of depending on hosted LLM APIs.
+UAI is an independent AI platform project. Its goal is to implement its own core technologies rather than depend on hosted LLM APIs.
 
-## Official technical direction
+## Current release: UCore 0.4.0
 
-- Primary language: Python.
-- Architecture: modular and extensible; optional Rust components may be considered later for measured performance bottlenecks.
-- Model: build a small language-model prototype first, then scale the architecture as compute and data become available.
-- Agent: autonomous planning with explicit approval gates for sensitive actions.
-- Principle: distinguish implemented features from planned modules; never report a placeholder as a working AI model.
+This release adds a standard-library toolbox with **more than 100 callable utilities** across text processing, mathematics, JSON, CSV, dates, encoding, URL parsing, hashing, file inspection, paths, system information, and regular expressions.
 
-## Current release: UCore 0.3.0
+### Start
 
-Implemented in this milestone:
-- Module registry and local package discovery.
-- JSON settings with validated defaults.
-- Console and file logging (`logs/uai.log`).
-- Local plugin discovery and explicit opt-in loading.
-- Protocol interfaces for language models, memory, agents, and reasoning.
-- Command shell: `help`, `status`, `modules`, `load`, `plugins`, `plugin`, `exit`.
-- Basic unit tests using Python's standard library.
-
-Not implemented yet: actual ULLM inference/training, persistent UMemory/UDatabase, autonomous UAgent execution, and UReasoning algorithms. Their interfaces and integration points are groundwork, not finished AI capabilities.
-
-## Repository layout
-
-```text
-core/       UCore runtime, settings, logging, plugins, interfaces
-llm/        future ULLM model and inference package
-training/   future training pipeline
-agent/      future agent and approval controls
-memory/     future memory system
-database/   future storage layer
-reasoning/  future reasoning and planning
-plugins/    local optional plugins
-models/     model artifacts (not committed)
-datasets/   datasets (not committed)
-tests/      automated tests
-```
-
-## Run on Windows
-
-Python 3.10 or newer is recommended. In VS Code's terminal, from the repository root:
+Python 3.10 or newer is recommended.
 
 ```powershell
-python --version
 python -m core.main
 ```
 
-Run tests:
+### Toolbox commands
+
+```text
+tools                 List all built-in tools
+tools text            List text tools
+tools math            List math tools
+tool text.upper {"text":"hello"}
+tool math.add {"a":12,"b":30}
+tool json.format {"value":{"uai":true}}
+tool hash.sha256 {"text":"UAI"}
+tool system.info {}
+```
+
+Tool arguments are JSON objects. The Python API is also available:
+
+```python
+from core.toolbox import list_tools, run_tool, tool_count
+
+print(tool_count())
+print(run_tool("math.add", {"a": 12, "b": 30}))
+```
+
+### Safety boundaries
+
+The built-in toolbox performs deterministic local operations. It does not execute shell commands, make network requests, or write/overwrite files. File reading is limited to existing UTF-8 files up to 1 MB. Plugins execute Python code and must be explicitly enabled by the user.
+
+### Existing UCore features
+
+- JSON settings and validation.
+- Console/file logging.
+- Module discovery and loading.
+- Explicitly enabled local plugins.
+- Protocol interfaces for language models, memory, agents, and reasoning.
+- Command shell and unit tests.
+
+### Not yet implemented
+
+The 100+ toolbox utilities are not a trained language model. Actual ULLM inference and training, persistent long-term memory, database services, autonomous agent planning, reasoning algorithms, web server/API, and Studio UI remain separate development milestones. The repository labels planned work honestly rather than presenting placeholders as completed AI.
+
+## Run tests
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
-
-To create your personal settings file, copy `uai.example.json` to `uai.json`. The local `uai.json` is ignored by Git so personal settings are not committed.
-
-## Plugins
-
-A plugin lives at `plugins/<name>/plugin.py` and defines a `register()` function. Plugins are discovered but not executed unless explicitly listed in `enabled_plugins` in `uai.json`. Loading plugin code executes Python; enable only code you wrote or trust. See [plugins/README.md](plugins/README.md).
-
-## Safety
-
-UAgent must require user approval before destructive file operations, external data transmission, purchases, account changes, or other sensitive actions. Never commit credentials, API keys, or private datasets.
