@@ -1,0 +1,56 @@
+name: Build UAI Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "core/**"
+      - "run_uai.py"
+      - "requirements-build.txt"
+      - ".github/workflows/windows-exe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install build dependencies and local inference engine
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip cmake ninja
+          $env:CMAKE_ARGS = "-DGGML_NATIVE=OFF"
+          python -m pip install -r requirements-build.txt
+      - name: Build standalone desktop executable
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name UAI --collect-all llama_cpp run_uai.py
+      - name: Package executable and documentation
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Copy-Item dist/UAI.exe release/UAI.exe
+          Copy-Item README.md release/README.txt
+          Set-Content -Path release/모델-안내.txt -Value @(
+            "UAI 0.6.0 - 로컬 LLM 안내",
+            "첫 실행 후 대화창에 /model download 를 입력하면 Qwen2.5 0.5B Instruct GGUF 모델을 내려받습니다.",
+            "모델 파일은 사용자 폴더의 .uai/models 에 저장됩니다. 모델 용량과 다운로드 시간은 네트워크에 따라 달라집니다.",
+            "모든 추론은 이 PC에서 llama.cpp CPU 엔진으로 실행됩니다. 클라우드 AI API나 Ollama는 사용하지 않습니다.",
+            "모델은 별도 라이선스(Apache-2.0)의 Qwen2.5 계열 모델이며 UAI 자체 학습 모델은 아닙니다."
+          ) -Encoding utf8
+          Compress-Archive -Path release/* -DestinationPath UAI-Windows-x64.zip -Force
+      - name: Upload Windows executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UAI-Windows-x64
+          path: UAI-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
