@@ -17,7 +17,7 @@ class UAIApp:
         self.root.configure(bg="#101827")
         header=tk.Frame(self.root,bg="#17243a",padx=18,pady=14); header.pack(fill="x")
         tk.Label(header,text="UAI",font=("Segoe UI",22,"bold"),fg="#ffffff",bg="#17243a").pack(side="left")
-        tk.Label(header,text="Universal Artificial Intelligence  •  Prototype 0.5.0",font=("Segoe UI",10),fg="#b8c7dc",bg="#17243a").pack(side="left",padx=14)
+        tk.Label(header,text="Universal Artificial Intelligence  •  Local LLM 0.6.0",font=("Segoe UI",10),fg="#b8c7dc",bg="#17243a").pack(side="left",padx=14)
         body=tk.Frame(self.root,bg="#101827",padx=16,pady=14); body.pack(fill="both",expand=True)
         self.chat=tk.Text(body,wrap="word",state="disabled",font=("Segoe UI",11),bg="#182438",fg="#e8eef7",insertbackground="white",relief="flat",padx=14,pady=12)
         self.chat.pack(fill="both",expand=True)
@@ -29,7 +29,7 @@ class UAIApp:
         self.entry.pack(side="left",fill="x",expand=True)
         self.entry.bind("<Control-Return>",self._send_event)
         ttk.Button(controls,text="보내기",command=self.send).pack(side="left",padx=(10,0),ipady=12)
-        footer=tk.Label(body,text="안내: 현재 ULLM은 학습된 대형 모델이 아닌 초기 규칙 기반 엔진입니다. /help 로 명령어 확인",bg="#101827",fg="#8fa2bc",font=("Segoe UI",9))
+        footer=tk.Label(body,text="안내: 첫 사용 전 /model download 로 로컬 Qwen 모델을 준비하세요. /model status 로 상태 확인",bg="#101827",fg="#8fa2bc",font=("Segoe UI",9))
         footer.pack(anchor="w",pady=(8,0))
 
     def _append(self, role, text):
