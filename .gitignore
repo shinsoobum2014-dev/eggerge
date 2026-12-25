@@ -4,6 +4,8 @@ __pycache__/
 venv/
 .env
 *.log
+logs/
+uai.json
 models/*
 !models/.gitkeep
 datasets/*
