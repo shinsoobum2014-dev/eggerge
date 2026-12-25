@@ -8,6 +8,7 @@ import base64
 import csv
 import datetime as dt
 import hashlib
+import hmac
 import json
 import math
 import os
@@ -533,7 +534,7 @@ def _hash_sha3_512(args):
 
 
 def _hash_compare(args):
-    return hashlib.compare_digest(str(args.get("a", "")), str(args.get("b", "")))
+    return hmac.compare_digest(str(args.get("a", "")), str(args.get("b", "")))
 
 
 def _csv_headers(args):
