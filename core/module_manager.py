@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 from importlib import import_module
-from importlib.util import find_spec
 from pathlib import Path
 
 from .config import MODULES, ModuleDefinition
@@ -22,18 +21,21 @@ class ModuleManager:
     def __init__(self, definitions: tuple[ModuleDefinition, ...] = MODULES) -> None:
         self._definitions = definitions
 
+    @staticmethod
+    def _is_package_implemented(package: str) -> bool:
+        path = Path(package)
+        return path.is_dir() and (
+            (path / "__init__.py").is_file() or any(path.glob("*.py"))
+        )
+
     def list_modules(self) -> list[ModuleInfo]:
-        result = []
-        for definition in self._definitions:
-            try:
-                implemented = find_spec(definition.package) is not None
-            except (ImportError, ModuleNotFoundError, ValueError):
-                implemented = False
-            result.append(ModuleInfo(
-                definition.name, definition.package,
-                definition.description, implemented,
-            ))
-        return result
+        return [
+            ModuleInfo(
+                item.name, item.package, item.description,
+                self._is_package_implemented(item.package),
+            )
+            for item in self._definitions
+        ]
 
     def load_module(self, name: str):
         """Import a discovered module by its official UAI name."""
@@ -43,9 +45,9 @@ class ModuleManager:
         )
         if definition is None:
             raise ValueError(f"Unknown UAI module: {name}")
-        if find_spec(definition.package) is None:
+        if not self._is_package_implemented(definition.package):
             raise ModuleNotFoundError(
                 f"{definition.name} is planned but its package "
-                f"'{definition.package}' is not installed."
+                f"'{definition.package}' is not implemented."
             )
         return import_module(definition.package)
