@@ -1,33 +1,52 @@
 # UAI — Universal Artificial Intelligence
 
-UAI is an independent AI platform project. Its goal is to build its own runtime, data, memory, agent, and language-model components without depending on hosted LLM APIs.
+UAI is an independent AI platform project with a local desktop application, persistent memory, local API, built-in utilities, and local language-model inference.
 
-## Current release: UAI 0.5.0
+## Current release: UAI 0.6.0
 
-UAI now includes a native desktop chat application, persistent local storage, a local JSON API, a tokenizer prototype, a transparent rule-based baseline, a conservative task planner, dataset validation, and the existing **116-tool** standard-library toolbox.
+**New:** local neural text generation through llama-cpp-python and a Qwen2.5 0.5B Instruct GGUF model. Inference runs on the user's computer using the CPU. No hosted AI API or Ollama is used.
 
-> Model status: ULLM is currently a tokenizer plus a small rule-based baseline. It is **not yet a trained neural language model** and does not provide ChatGPT-level open-ended generation. No external AI API or Ollama is required.
+The model weights are separate from the EXE because they are a large third-party file. The app downloads them on first use or with /model download. On Windows, the model is cached under %USERPROFILE%\.uai\models\. First download requires internet; later inference can run offline.
 
-## Desktop app (Windows)
+> This is a small third-party pretrained model integrated into UAI, not a neural model trained from scratch by UAI. Its responses and Korean ability are more limited than large cloud models. Qwen2.5 model weights are distributed under Apache-2.0.
 
-Requirements: Python 3.10+ and Windows with Tkinter available (normally included with the standard Python installer).
+## Download the Windows app
 
-1. Download or clone this repository.
-2. Open the repository folder in VS Code.
-3. Open the VS Code terminal.
-4. Run:
+Every push that changes app code or the build workflow triggers a Windows build in GitHub Actions.
+
+1. Open the repository Actions tab.
+2. Select Build UAI Windows EXE.
+3. Open the newest successful run.
+4. Under Artifacts, download UAI-Windows-x64.
+5. Extract the ZIP and run UAI.exe.
+
+The artifact is retained for 30 days and appears only after the Windows build succeeds.
+
+## Run from source
+
+Requirements: Windows, Python 3.11+, and Tkinter.
 
 ```powershell
 python run_uai.py
 ```
 
-Or double-click `start_uai.bat` in the repository folder.
+Or double-click start_uai.bat.
 
-The app stores chat history and memories in `data/uai.db`. The database is created automatically on first run.
+To build locally with the LLM runtime:
 
-### Chat commands
+```powershell
+python -m pip install -r requirements-build.txt
+python -m PyInstaller --noconfirm --onefile --windowed --name UAI --collect-all llama_cpp run_uai.py
+```
+
+The executable is created at dist\UAI.exe.
+
+## Model commands
 
 ```text
+/model status
+/model download
+/model baseline
 /help
 /tools
 /remember favorite_color=blue
@@ -35,66 +54,45 @@ The app stores chat history and memories in `data/uai.db`. The database is creat
 /tool math.add {"a":12,"b":30}
 ```
 
-## Local API
+Use /model download to prepare the model. The first model load and text generation can take time on a laptop. The model is small and CPU-oriented.
 
-The API uses only Python's standard library and listens on loopback by default:
+## Local API
 
 ```powershell
 python -m core.api
 ```
 
-- `GET http://127.0.0.1:8765/health`
-- `GET http://127.0.0.1:8765/history`
-- `GET http://127.0.0.1:8765/memory`
-- `POST http://127.0.0.1:8765/chat` with JSON body `{"message":"안녕"}`
+- GET http://127.0.0.1:8765/health
+- GET http://127.0.0.1:8765/history
+- GET http://127.0.0.1:8765/memory
+- POST http://127.0.0.1:8765/chat with JSON body {"message":"안녕"}
 
-It intentionally refuses non-local bind addresses by default.
+The API listens on loopback only by default.
 
 ## Core modules
 
 - **UCore** — runtime, settings, logging, module and plugin management.
-- **ULLM** — initial tokenizer and transparent baseline response engine.
-- **UTraining** — JSONL dataset validation; model training is a future milestone.
+- **ULLM** — local GGUF model inference and tokenizer.
+- **UTraining** — JSONL dataset validation and training preparation.
 - **UAgent** — conservative task planning; no arbitrary shell execution.
 - **UMemory** — persistent memory facade.
 - **UDatabase** — SQLite chat, memory, and settings storage.
-- **UAPI** — optional localhost JSON API.
-- **UStudio** — desktop chat interface foundation.
+- **UReasoning** — inspectable problem-solving outlines.
+- **UAPI** — localhost JSON API.
+- **UStudio** — desktop chat interface.
 - **Toolbox** — 116 deterministic local utilities.
-
-## Toolbox examples
-
-```text
-tools
-tools math
-tool text.upper {"text":"hello"}
-tool math.add {"a":12,"b":30}
-tool json.format {"value":{"uai":true}}
-tool hash.sha256 {"text":"UAI"}
-tool system.info {}
-```
-
-Python interface:
-
-```python
-from core.toolbox import list_tools, run_tool, tool_count
-print(tool_count())
-print(run_tool("math.add", {"a": 12, "b": 30}))
-```
 
 ## Data and safety
 
 - Chat history and memory are stored locally in SQLite.
+- Model inference runs locally after weights are downloaded.
 - The API binds to localhost only by default.
 - Built-in tools do not execute shell commands, make network requests, or write/overwrite arbitrary files.
-- Plugins execute Python code and must be explicitly enabled by the user.
 - The agent currently proposes plans; sensitive or destructive actions are not automated.
-- Keep personal secrets, passwords, and API keys out of chat and datasets.
+- Keep passwords, API keys, and personal secrets out of chats and datasets.
 
 ## Run tests
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
-
-The repository includes tests for settings, module management, toolbox behavior, database persistence, and assistant chat. Run them locally after pulling the latest changes.
