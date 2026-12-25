@@ -15,12 +15,14 @@ class ModuleDefinition:
 
 
 MODULES = (
-    ModuleDefinition("ULLM", "llm", "Tokenizer and transparent baseline response engine"),
-    ModuleDefinition("UTraining", "training", "JSONL dataset validation and training preparation"),
-    ModuleDefinition("UAgent", "agent", "Conservative task planning"),
-    ModuleDefinition("UMemory", "memory", "SQLite-backed persistent memory"),
-    ModuleDefinition("UDatabase", "database", "SQLite conversation and memory database"),
-    ModuleDefinition("UReasoning", "reasoning", "Reasoning and planning interfaces"),
+    ModuleDefinition("ULLM", "core.llm", "Tokenizer and transparent baseline response engine"),
+    ModuleDefinition("UTraining", "core.training", "JSONL dataset validation and training preparation"),
+    ModuleDefinition("UAgent", "core.agent", "Conservative task planning"),
+    ModuleDefinition("UMemory", "core.memory", "SQLite-backed persistent memory"),
+    ModuleDefinition("UDatabase", "core.database", "SQLite conversation and memory database"),
+    ModuleDefinition("UReasoning", "core.reasoning", "Inspectable problem-solving outlines"),
+    ModuleDefinition("UAPI", "core.api", "Loopback-only JSON API"),
+    ModuleDefinition("UStudio", "core.desktop", "Tkinter desktop chat application"),
 )
 
 PLANNED_MODULES = tuple(module.name for module in MODULES)
