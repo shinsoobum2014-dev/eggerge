@@ -1,0 +1,6 @@
+{
+  "debug": false,
+  "log_level": "INFO",
+  "plugin_directory": "plugins",
+  "enabled_plugins": []
+}
