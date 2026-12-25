@@ -1,0 +1,1 @@
+# UCore v0.2.0 has no third-party runtime dependencies yet.
