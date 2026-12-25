@@ -10,6 +10,10 @@ on:
       - "requirements-build.txt"
       - ".github/workflows/windows-exe.yml"
 
+concurrency:
+  group: uai-windows-exe-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -28,7 +32,7 @@ jobs:
       - name: Install build dependencies and local inference engine
         shell: pwsh
         run: |
-          python -m pip install --upgrade pip cmake ninja
+          python -m pip install --upgrade pip "cmake>=3.28,<4" ninja
           $env:CMAKE_ARGS = "-DGGML_NATIVE=OFF"
           python -m pip install -r requirements-build.txt
       - name: Build standalone desktop executable
